@@ -1591,7 +1591,8 @@ def get_coders():
         for f in ann_dir.glob("*.*.json"):
             # filename: {tid}.{coder}.json
             parts = f.stem.split(".", 1)
-            if len(parts) == 2:
+            # Skip sidecar files such as {tid}.{coder}.fmt.json
+            if len(parts) == 2 and "." not in parts[1]:
                 coders.add(parts[1])
     return jsonify({"coders": sorted(coders)})
 

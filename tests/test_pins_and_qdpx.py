@@ -138,3 +138,11 @@ def test_coded_transcripts_singular_count(tmp_path):
     finally:
         set_lang("sv")
     assert "_1 annotation_" in md and "Coded transcripts" in md and "Code summary" in md
+
+
+def test_markdown_by_code_skips_pins(tmp_path):
+    """Excerpts by code crashed with KeyError: 'text' when a project had pins."""
+    from core.export import export_markdown_by_code
+    proj = _project(tmp_path, {"anna": [_text("0000aa02", "a", 0, 3), PIN]})
+    md = export_markdown_by_code(str(tmp_path), proj)
+    assert "> Hej" in md

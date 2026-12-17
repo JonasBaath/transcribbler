@@ -208,3 +208,16 @@ def test_docx_bold_span_offsets_match_text(tmp_path):
     bold = [s for s in spans if s["type"] == "bold"]
     assert len(bold) == 1
     assert text[bold[0]["start"]:bold[0]["end"]] == "fet"
+
+
+def test_short_swedish_utf8_not_misread(tmp_path):
+    """Charset detection read short Swedish UTF-8 as Big5 ("åäö" -> "疇瓣繹")."""
+    f = tmp_path / "kort.txt"
+    f.write_bytes("åäö".encode("utf-8"))
+    assert _extract_text(f) == "åäö"
+
+
+def test_utf8_bom_stripped(tmp_path):
+    f = tmp_path / "bom.txt"
+    f.write_bytes("﻿Hej på dig".encode("utf-8"))
+    assert _extract_text(f) == "Hej på dig"

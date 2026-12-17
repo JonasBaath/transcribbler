@@ -538,3 +538,14 @@ def test_project_routes_refuse_without_open_project(flask_client, monkeypatch):
         r = flask_client.open(url, method=method, json={})
         assert r.status_code == 400, (method, url)
         assert r.get_json()["error"], url
+
+
+class TestCodersList:
+    def test_formatting_files_not_listed_as_coders(self, flask_client, tmp_project):
+        tmp_path, _ = tmp_project
+        ann = tmp_path / "annotations"
+        ann.mkdir(exist_ok=True)
+        (ann / "a1b2c3d4.anna.json").write_text('{"annotations": []}', encoding="utf-8")
+        (ann / "a1b2c3d4.anna.fmt.json").write_text('{"spans": []}', encoding="utf-8")
+        r = flask_client.get("/api/coders")
+        assert r.get_json()["coders"] == ["anna"]

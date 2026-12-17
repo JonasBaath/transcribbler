@@ -67,6 +67,8 @@ def export_markdown_by_code(folder: str, project: dict, tid=None, *, key: bytes 
         all_coders = load_all_coders(folder, t["id"], key=key)
         for coder, anns in all_coders.items():
             for ann in anns:
+                if ann.get("kind") == "point":
+                    continue  # skip image pins — no text to quote
                 cid = ann["code_id"]
                 if cid not in by_code:
                     by_code[cid] = []

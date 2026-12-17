@@ -636,6 +636,12 @@ def _extract_odt_with_formatting(path: Path) -> tuple:
 def _read_text_autodetect(path: Path) -> str:
     """Read a plain-text file, detecting the encoding when possible."""
     raw = path.read_bytes()
+    # Valid UTF-8 is taken as UTF-8: charset detection can misread short
+    # Swedish UTF-8 files as Big5 ("åäö" -> "疇瓣繹").
+    try:
+        return normalise_newlines(raw.decode("utf-8-sig"))
+    except UnicodeDecodeError:
+        pass
     text = None
     try:
         from charset_normalizer import from_bytes
